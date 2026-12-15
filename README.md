@@ -4,233 +4,181 @@
 [![NixOS](https://img.shields.io/badge/NixOS-Stable-blue)](https://nixos.org)
 [![Flakes](https://img.shields.io/badge/Flakes-Enabled-green)](https://nixos.wiki/wiki/Flakes)
 
-This repository contains my personal NixOS configuration files for system and service management. Configurations are fully declarative and managed via Nix Flakes.
+This repository contains my personal NixOS configuration files for system and service management, including the services I self-host. Configurations are fully declarative and managed with Nix Flakes.
 
 ## Hosts
 
 ### Kairos (Primary Desktop)
-Primary workstation for daily use, development, and gaming. With GNOME as a desktop environment.
+
+Primary workstation for daily use, development, and gaming, running GNOME.
 
 ### Echo (Home Server)
-Central homelab node running 24/7 with high uptime. Provides centralized storage, self-hosted services, and automated backups. Operates as a low-power HTPC capable of directing input to TVs and handling light gaming. Hosts containerized services while maintaining remote accessibility.
+
+Central homelab node running 24/7 with high uptime. Provides centralized storage, self-hosted services, and automated backups, while also operating as a low-power HTPC connected to TVs and handling light gaming. Hosts containerized services while maintaining remote accessibility.
 
 ### Sky (Public Server)
 
-A publicly accessible server hosting self-managed services like Jellyfin and other web applications.
+Publicly accessible server hosting self-managed services such as Jellyfin and other web applications.
 
-## Deploying the config to a server
+`flake.nix` imports `hosts/` for NixOS system configurations and `nix/` for Home Manager configurations. Shared modules live under `modules/`.
 
-This is the canonical guide for deploying this repository to a machine. It is split into a general, machine-agnostic section and a VPS-specific section. Follow the checklist before any remote work.
+## My philosophy and why I use Linux/NixOS
+
+When I say Linux, I mean GNU/Linux.
+
+I tried to keep this section short, but I sperged out. Because it felt honest, I'm keeping it.
+
+I got into computers simply out of interest, not for money. Money is cool because it feeds me and lets me buy equipment, but curiosity is why I'm here. I like diving into how computers work and the friction of struggling through a problem until it makes sense. I'm still learning, and I don't think the feeling of being behind will ever fade. Technology is very vast.
+I got into Linux back in 2016 and 2017 because Windows kept breaking and freezing. I had a system-wide freeze once or twice a day that could not be fixed in any way, and a hard reset was my only option. I replaced the RAM and stress-tested every piece of hardware that could be tested, and no faults were found. I inspected every log I could find, and nothing was logged. I tried every solution I found on the internet and spent months debugging it. I was also getting into coding at the time, and dealing with development tooling on Windows felt annoying and not straightforward. At some point I decided to give Linux a try.
+
+When I switched, all of those problems disappeared. No more freezes, no more chasing those bugs, no more bloat, no more telemetry or locked-down features. Everything felt faster. On top of that, the system felt developer-first. The available tools felt like a goldmine, designed specifically for people who want to use a computer beyond just using it. The ecosystem just felt right.
+
+I liked customizing my systems, and my changes were never minor. They still aren't. I used Debian-based, Arch-based, and Fedora systems, where changes felt hidden and out of reach as systems got modified and patched over time. Major system updates always stressed me out because my modifications were extensive, and I would question whether the next major release would work with what I had changed. Could I verify that beforehand? No, because after years of usage and tweaks, it was hard to recall everything I had modified. Even though I tried keeping notes whenever I edited a configuration file, I would still look at old changes and wonder when I added them, what problem they were supposed to fix, whether they were still necessary, or if upstream had already addressed the issue so I could undo them. I did not have clear answers to those questions.
+
+I hate ambiguity. I really do (not just in tech). When something works, I want to know how and why it works: what a system is doing, why a setting is there, whether a line is necessary, and what might break when it changes. Not knowing bothers me.
+
+After years of that struggle, I discovered immutable systems. They solved some of the problems I had faced, though they felt rigid. Fedora Kinoite was my choice. In 2024, I became interested in NixOS. It took me another year to actually start digging into it. Trying it in a virtual machine got me nowhere. It felt overwhelming, complex, and foreign until someone told me to just daily-drive it, so I did. Being forced to use it is what made it click.
+
+NixOS made things more predictable and reduced the ambiguity that bothered me. I still run into problems and wouldn't call it the perfect distribution; ambiguous parts still exist, but managing them is much easier. Everything is in one place and reproducible. I could do a fresh install from my Nix configuration if I ever felt like it and get right back to the same working state. Changes are declared and tracked in version control, so I can see how my setup evolved over time, and I can check the NixOS repositories to track upstream code changes and see how they affect me.
+
+On top of that, I am not running just one host. My machines have heavily overlapping settings while still serving different purposes. Having all of their configurations in one place, taking a modular approach, and reusing parts of declarations across hosts makes managing a complex multi-host setup like mine almost ideal. No other distribution gives me this power, so I'm staying.
+
+My advice if you want to learn NixOS: study the fundamentals, then rawdog it. Use it as your daily driver, not in a virtual machine, and not even as a dual-boot. It is stressful, and it is anti-productivity if you rely on one working system for your job, but being extreme is what yields good outcomes for me. Huge learning curve, completely worth it.
+
+### Is this vibe-coded?
+
+No. I got into Nix and NixOS before vibe coding was a thing, and I learned it the hard way.
+
+### Do I refuse to use AI?
+
+No. For professional business work, I can use AI, and I am good at it when it isn't a personal project and the requirements aren't defined by me. I also can use non-agentic AI for non-technical subjects because it is convenient.
+
+I sometimes use AI for light English proofreading when something needs to look professional and presentable, just to catch minor spelling, punctuation, or formatting mistakes I might miss without changing my wording or meaning.
+
+For hobby, side or personal projects, I don't use AI to do the work for me. I see them as art. I like owning the internals of what I build. I try not to ask for help right away; I give myself time to understand what is wrong. If I am really stuck, I might ask a non-agentic chatbot for clues in an assistant style, pointing me toward where the problem could be.
+
+Looking for answers on Google or StackOverflow used to mean digging through other people's posts. A good part of that was seeing the exact problem they faced, what they tried that didn't work, and what eventually did. That is completely different from an LLM handing you a straight answer. Trial and error is how experience is gained. Now search results mostly surface AI-generated content. The world feels like it is splitting into surface-level prompters who have no idea how or why anything works, and people who dive deep because they are genuinely curious. I want to be the latter.
+
+## Deploying the configuration to a server
+
+Reference notes for deploying one of these hosts (`kairos`, `echo`, or `sky`), especially on a remote machine or VPS. Assumes familiarity with NixOS and Nix Flakes.
 
 ### Assumptions and safety
 
-* The flake defines a `nixosConfigurations.<hostname>` output for the host you want to deploy.
-* Secrets are managed with agenix and age public keys are in `secrets/secrets.nix` or equivalent.
-* Keep private keys off the repo.
-* When working on remote machines, ensure you have a rescue/console path in case networking breaks.
+- `flake.nix` defines a `nixosConfigurations.<hostname>` output for the target host under `hosts/`.
+- Secrets are managed with `agenix`, and each target machine's SSH host public key is listed in `secrets/secrets.nix`.
+- Never commit private keys or plaintext secrets to the repository. The target machine must have its private SSH host key available when `agenix` decrypts secrets.
+- Keep an out-of-band rescue or web console open before changing networking, SSH, or firewall settings on a remote machine.
 
-### Quick checklist before touching a machine
+### Pre-deployment checklist
 
-1. Confirm the host entry exists in the flake outputs and the hostname matches the target.
-2. Update flake inputs locally if you want the latest packages: `nix flake update`. Commit the updated `flake.lock` if reproducible installs are desired.
-3. Ensure secrets are present locally and encrypted with agenix. Do not commit plaintext secrets.
-4. Have an SSH key usable on the target. Keep a root or console access backup.
-5. Back up any critical data on the target before doing major system changes.
+- [ ] Confirm the host directory and `nixosConfigurations.<hostname>` output exist, and `networking.hostName` matches the target.
+- [ ] Update `flake.lock` locally only when you intentionally want newer inputs, and commit it so the installer and target evaluate the same versions.
+- [ ] Verify that all required encrypted `.age` files exist in `secrets/` and include the target host's public key in `secrets/secrets.nix`.
+- [ ] Verify SSH access and keep a provider rescue or web console available.
+- [ ] Back up critical data on the target before repartitioning or replacing an existing installation.
 
-### Common commands reference
+### Common commands
 
-Clone the repo on the target:
+Clone the repository on a target (prefix with `sudo nix-shell -p git --run "..."` on a minimal live ISO without `git`):
 
-```bash
+```sh
 # HTTPS
-sudo nix-shell -p git --run "git clone https://github.com/exil0867/nixcfg /etc/nixos"
+git clone https://github.com/exil0867/nixcfg
 
 # SSH
-sudo nix-shell -p git --run "git clone git@github.com:exil0867/nixcfg /etc/nixos"
+git clone git@github.com:exil0867/nixcfg
+
+cd nixcfg
 ```
 
-Apply configuration for the current machine:
+Build, test, apply, update, or roll back a host configuration:
 
-```bash
+```sh
+sudo nixos-rebuild build --flake path:.#<hostname>
+sudo nixos-rebuild test --flake path:.#<hostname>
+sudo nixos-rebuild switch --flake path:.#<hostname>
+
+# Apply using the current machine's host name
 sudo nixos-rebuild switch --flake path:.#$(hostname)
-# or explicitly:
-sudo nixos-rebuild switch --flake path:.#kairos
+
+# Update flake inputs intentionally
+nix flake update
+
+# Roll back to the previous generation
+sudo nixos-rebuild switch --rollback
 ```
 
-Fresh install from live medium:
+Fresh install from a live environment (root mounted at `/mnt`, repository placed at `/mnt/etc/nixos/flake`):
 
-```bash
+```sh
 sudo nixos-install --flake path:/mnt/etc/nixos/flake#<hostname>
 ```
 
-Copying encrypted secrets securely:
+Stream encrypted secrets to a live installer without writing unencrypted files to disk:
 
-```bash
-tar -czf - -C /home/you/nixcfg secrets \
-  | ssh nixos@TARGET_IP "sudo tar -xzf - -C /mnt/etc/nixos/flake/"
+```sh
+tar -czf - -C /path/to/nixcfg secrets \
+  | ssh nixos@<target-ip> "sudo tar -xzf - -C /mnt/etc/nixos/flake/"
 ```
 
-Fixing git safe.directory issues when running as root:
+Fix Git ownership warnings when running `sudo` inside a user-owned checkout:
 
-```bash
-sudo git config --global --add safe.directory /home/<user>/Develop/nixcfg
+```sh
+sudo git config --global --add safe.directory /path/to/nixcfg
 ```
 
 ### Machine-agnostic workflow
 
-1. Prepare the repo locally:
+1. Prepare the repository locally: ensure `hosts/<hostname>` and `nixosConfigurations.<hostname>` exist, encrypt required secrets with `agenix`, and commit `flake.lock`.
+2. Transfer the repository and encrypted `secrets/` directory to the target (`tar` over SSH, `scp`, or `rsync`). Ensure `root` can read the checkout and add `safe.directory` if running `sudo` on a user-owned path.
+3. Apply the configuration: run `sudo nixos-install --flake path:/mnt/etc/nixos/flake#<hostname>` for a fresh installation, or `sudo nixos-rebuild switch --flake path:.#<hostname>` on an existing host.
+4. Reboot after a fresh installation, verify boot and service health with `journalctl -b -p err` and `systemctl status <service>`, and apply subsequent changes by editing the checkout and rebuilding.
 
-   * Keep `flake.lock` up to date.
-   * Ensure `hosts/<hostname>` exists and `nixosConfigurations.<hostname>` is defined.
-   * Encrypt secrets with agenix; store only public keys in `secrets/secrets.nix`.
+### VPS-specific notes
 
-2. Make secrets available on the target:
+- Keep the provider's web console open before touching network interfaces, firewall rules, or SSH configuration.
+- For fresh VPS installations, stage both the repository and `secrets/` under `/mnt/etc/nixos/flake` and transfer secrets via `tar` over SSH rather than leaving copies in a user home directory.
+- `hosts/sky` defines static network addressing and interface settings; check them against the VPS hardware before deploying.
 
-   * Preferred: send secrets temporarily with a secure tar+ssh pipeline.
-   * Alternative: scp/rsync to a user-owned path, then move/extract with sudo.
+## Secrets and `agenix` workflow
 
-3. Ensure repo ownership and permissions are correct on the target.
-
-4. Run the build:
-
-   * Existing host: `cd /path/to/repo && sudo nixos-rebuild switch --flake path:.#<hostname>`
-   * Fresh install: mount root at `/mnt`, place repo at `/mnt/etc/nixos/flake`, then `sudo nixos-install --flake path:/mnt/etc/nixos/flake#<hostname>`
-
-5. Post-install:
-
-   * Reboot if needed.
-   * Verify services/logs: `journalctl -b -p err` and `systemctl status <service>`.
-   * Edit configs and rebuild: `sudo nano /etc/nixos/flake/hosts/<hostname>/...` then `sudo nixos-rebuild switch --flake path:/etc/nixos/flake#<hostname>`.
-
-### VPS-specific tips
-
-* Avoid destructive restarts without remote console.
-* Use tar+ssh for installing repo into `/mnt/etc/nixos/flake` on VPS.
-* You can work in `/home/<user>/Develop/nixcfg` instead, but fix `safe.directory` if git complains.
-* When transferring secrets, do not leave plaintext in home. Example safe transfer:
-
-```bash
-tar -czf - -C /home/you/nixcfg secrets \
-  | ssh nixos@IP "sudo tar -xzf - -C /mnt/etc/nixos/flake/ && sudo chown -R root:root /mnt/etc/nixos/flake/secrets && sudo chmod -R 600 /mnt/etc/nixos/flake/secrets/*"
-```
-
-### Secrets and agenix workflow
-
-* Keep private keys local; only public keys in `secrets/secrets.nix`.
-* Encrypt files before committing:
-
-```bash
-agenix -e secrets/my-secret-file
-git add secrets/my-secret-file.age
-```
-
-* On target, encrypted files and flake logic are enough to write them at build time.
-* Rekey/rotate keys: `agenix --rekey` locally and update `secrets.nix`.
-
-### Troubleshooting and common gotchas
-
-* Repository unsafe when run as root: add safe.directory or run from root-owned path.
-* Secrets unreadable: ensure copied under `/mnt/etc/nixos/flake/secrets`.
-* `nixos-install` flake errors: verify path and hostname match; debug with `nixos-rebuild switch`.
-* Flake inputs differ on installer vs host: keep `flake.lock` committed.
-* Service fails: `journalctl -u <service> -b` and rollback if needed.
-
-### Minimal example session
-
-```bash
-# Local prep
-git clone git@github.com:exil0867/nixcfg
-cd nixcfg
-nix flake update
-agenix -e secrets/deluge/auth
-git add secrets/*.age
-git commit -m "update secrets and flake"
-
-# Push secrets to remote installer
-tar -czf - -C "$(pwd)" secrets \
-  | ssh nixos@37.120.187.211 "sudo tar -xzf - -C /mnt/etc/nixos/flake/"
-
-# On remote live installer
-sudo nixos-install --flake path:/mnt/etc/nixos/flake#sky
-
-# After reboot, on host
-cd /home/exil0681/Develop/nixcfg
-sudo git config --global --add safe.directory /home/exil0681/Develop/nixcfg
-sudo nixos-rebuild switch --flake path:.#sky
-```
-
-### Final notes
-
-* Never commit raw secrets; always use agenix.
-* Prefer ephemeral secret transfer during install.
-* Keep `flake.lock` under version control.
-* Test locally with `nixos-rebuild build` or `nixos-rebuild test` before production.
-
----
-
-## Regular Maintenance
-
-* Apply configuration changes:
-
-```bash
-sudo nixos-rebuild switch --flake path:.#$(hostname)
-```
-
-* Update flake inputs:
-
-```bash
-nix flake update
-```
-
-## Update Workflow
-
-```mermaid
-graph TD
- A[Make changes] --> B{Test locally?}
- B -->|Yes| C[nixos-rebuild test]
- B -->|No| D[nixos-rebuild switch]
- C --> E[Verify functionality]
- E --> F[Commit changes]
- F --> G[Push to repo]
-```
-
-## Security
-
-* Secrets management via `agenix`
-* Automatic service-specific firewall rules
-* Full disk encryption by default
-* SSH key-based remote access
-
-## Adding New Hosts
-
-1. Create host directory:
-
-```bash
-mkdir -p hosts/new-host
-```
-
-2. Generate hardware configuration:
-
-```bash
-nixos-generate-config --dir hosts/new-host
-```
-
-3. Add to flake outputs:
+Add the target host's SSH public key to `secrets/secrets.nix`:
 
 ```nix
-nixosConfigurations.new-host = lib.nixosSystem { /* configuration */ };
+"service/secret-name.age".publicKeys = [ sky_key ];
 ```
+
+Create or edit the secret from inside `secrets/` so `agenix` picks up `secrets.nix`:
+
+```sh
+mkdir -p secrets/service
+cd secrets
+agenix -e service/secret-name.age
+cd ..
+```
+
+Declare the secret in the host or module configuration and reference its runtime path:
+
+```nix
+age.secrets."service/secret-name".file = ../../secrets/service/secret-name.age;
+# Referenced in service options via: config.age.secrets."service/secret-name".path
+```
+
+Run `agenix --rekey` after adding or rotating host keys, and commit only the encrypted `.age` files.
+
+## Adding a host
+
+```sh
+mkdir -p hosts/<hostname>
+nixos-generate-config --dir hosts/<hostname>
+```
+
+Wire the new host into `hosts/default.nix` and configure its system options under `hosts/<hostname>/`.
 
 ## Troubleshooting
 
-* Rollback to previous configuration:
-
-```bash
-sudo nixos-rebuild switch --rollback
-```
-
-* Investigate service failures:
-
-```bash
-journalctl -u failed-service -b
-```
+- **Flake output not found:** Verify the path before `#` and ensure the host name matches `nixosConfigurations.<hostname>`.
+- **Missing or unreadable secret:** Confirm the `.age` file exists under `secrets/`, the target host's SSH public key is listed in `secrets/secrets.nix`, and the target's private SSH host key is present.
+- **Dubious ownership under `sudo`:** Add the checkout path with `git config --global --add safe.directory`.
+- **Broken boot or failing service:** Inspect `journalctl -b -p err` or `systemctl status <service>`, or revert with `sudo nixos-rebuild switch --rollback`.
