@@ -336,6 +336,7 @@ in {
         # opencode
         kdePackages.breeze-icons
         nixos-icons
+        blender
       ])
       ++ (with system-definition.kdePackages; [
         kate
