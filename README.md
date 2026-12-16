@@ -45,6 +45,9 @@ On top of that, I am not running just one host. My machines have heavily overlap
 
 My advice if you want to learn NixOS: study the fundamentals, then rawdog it. Use it as your daily driver, not in a virtual machine, and not even as a dual-boot. It is stressful, and it is anti-productivity if you rely on one working system for your job, but being extreme is what yields good outcomes for me. Huge learning curve, completely worth it.
 
+<img width="800" height="777" alt="fef4e7f73fbca41179060500174f1448d16fb8c9(1)" src="https://github.com/user-attachments/assets/c5064399-c04a-44e2-9d02-655c4c86b5da" />
+
+
 ### Is this vibe-coded?
 
 No. I got into Nix and NixOS before vibe coding was a thing, and I learned it the hard way.
