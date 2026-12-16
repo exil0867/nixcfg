@@ -50,15 +50,15 @@ My advice if you want to learn NixOS: study the fundamentals, then rawdog it. Us
 
 ### Is this vibe-coded?
 
-No. I got into Nix and NixOS before vibe coding was a thing, and I learned it the hard way.
+No. I got into Nix/NixOS before vibe coding was a thing, the hard way.
 
 ### Do I refuse to use AI?
 
-No. For professional business work, I can use AI, and I am good at it when it isn't a personal project and the requirements aren't defined by me. I also can use non-agentic AI for non-technical subjects because it is convenient.
+No. For professional business work, I can use AI, and I am good at it when it isn't a side/personal project and the requirements aren't defined by me. I also can use non-agentic AI for non-technical subjects because it is convenient.
 
 I sometimes use AI for light English proofreading when something needs to look professional and presentable, just to catch minor spelling, punctuation, or formatting mistakes I might miss without changing my wording or meaning.
 
-For hobby, side or personal projects, I don't use AI to do the work for me. I see them as art. I like owning the internals of what I build. I try not to ask for help right away; I give myself time to understand what is wrong. If I am really stuck, I might ask a non-agentic chatbot for clues in an assistant style, pointing me toward where the problem could be.
+For hobby, side or personal projects, I don't use AI to do the work for me. I like owning the internals of what I build. I try not to ask for help right away; I give myself time to understand what is wrong. If I am really stuck, I might ask a non-agentic chatbot for clues in an assistant style, pointing me toward where the problem could be.
 
 Looking for answers on Google or StackOverflow used to mean digging through other people's posts. A good part of that was seeing the exact problem they faced, what they tried that didn't work, and what eventually did. That is completely different from an LLM handing you a straight answer. Trial and error is how experience is gained. Now search results mostly surface AI-generated content. The world feels like it is splitting into surface-level prompters who have no idea how or why anything works, and people who dive deep because they are genuinely curious. I want to be the latter.
 
