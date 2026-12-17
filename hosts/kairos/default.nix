@@ -33,7 +33,7 @@ in {
 
   # Boot Options
   boot = {
-    kernelPackages = unstable.linuxPackages_latest;
+    kernelPackages = unstable.linuxPackages_testing;
     loader = {
       systemd-boot = {
         enable = true;
