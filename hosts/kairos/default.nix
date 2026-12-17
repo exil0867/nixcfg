@@ -325,6 +325,7 @@ in {
         handbrake
         krita
         transmission_4-qt
+        bubblewrap
         # zed-editor
         android-tools
         # gajim
