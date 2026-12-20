@@ -1,4 +1,3 @@
-
 [
   ./plasma.nix
   ./gnome

@@ -27,6 +27,7 @@ in {
       ../../modules/programs/jellyfin-player.nix
       ../../modules/programs/obs.nix
       ../../modules/hardware/mouse.nix
+      ../../modules/desktops/niri
     ]
     ++ (import ../../modules/hardware/kairos)
     ++ (import ../../modules/desktops/virtualisation);
@@ -326,7 +327,7 @@ in {
         krita
         transmission_4-qt
         bubblewrap
-        # zed-editor
+        zed-editor
         android-tools
         # gajim
         joplin-desktop
